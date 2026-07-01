@@ -1,0 +1,53 @@
+# Render Blueprint para el backend (servicio web con Docker).
+# Uso: en Render → New → Blueprint → conecta este repo. Render leerá este archivo,
+# creará el servicio y te pedirá los secretos marcados con sync:false.
+services:
+  - type: web
+    name: msp-docs-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Secretos: se rellenan en el dashboard de Render (no van en git).
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      # URL del frontend en Vercel (rellenar tras desplegar el frontend).
+      - key: CORS_ORIGINS
+        sync: false
+      # JWT asimétrico (JWKS): vacío.
+      - key: SUPABASE_JWT_SECRET
+        value: ""
+      # Configuración no sensible.
+      - key: SUPABASE_JWT_AUDIENCE
+        value: authenticated
+      - key: SUPABASE_BUCKET_DOCUMENTS
+        value: documents
+      - key: SUPABASE_BUCKET_PAGES
+        value: pages
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-001
+      - key: EMBED_DIM
+        value: "768"
+      - key: PINECONE_INDEX
+        value: msp-docs
+      - key: PINECONE_CLOUD
+        value: aws
+      - key: PINECONE_REGION
+        value: us-east-1
+      - key: PINECONE_NAMESPACE
+        value: shared
+      - key: PAGE_RENDER_ZOOM
+        value: "2.0"
+      - key: RETRIEVAL_TOP_K
+        value: "5"
